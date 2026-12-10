@@ -50,6 +50,15 @@ export interface UptimeKumaMetrics {
   }>;
 }
 
+export interface SiteWatcherMetrics {
+  kind: 'sitewatcher';
+  sites: Array<{
+    name: string;
+    state: 'available' | 'unavailable' | 'paused' | 'no_recent_data';
+    successPercent: number | null;
+  }>;
+}
+
 export interface GotifyMessage {
   id: number;
   appId: number;
@@ -93,6 +102,7 @@ export interface OpnsenseMetrics {
 export type ServiceMetrics =
   | BeszelMetrics
   | UptimeKumaMetrics
+  | SiteWatcherMetrics
   | GotifyMetrics
   | OpnsenseMetrics;
 

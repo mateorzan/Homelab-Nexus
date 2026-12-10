@@ -14,7 +14,9 @@
       backgroundImage: 'Imagen de fondo', backgroundUrlPlaceholder: 'URL de la imagen...', uploadFile: 'Subir archivo',
       apply: 'Aplicar', remove: 'Quitar', savePreset: 'Guardar como preset', backgroundBlur: 'Desenfoque del fondo',
       loading: 'Cargando…', loadingDashboard: 'Cargando estado del homelab…', links: 'Enlaces', addLink: 'Añadir enlace',
-      systems: 'Sistemas', monitors: 'Monitores', searchPlaceholder: 'Buscar…', filterByPriority: 'Filtrar por prioridad',
+      systems: 'Sistemas', monitors: 'Monitores', sites: 'Sitios', siteCount: '{count} sitios',
+      siteAvailable: 'Disponible', siteUnavailable: 'No disponible', sitePaused: 'En pausa', siteNoData: 'Sin datos recientes',
+      siteSuccess24: 'Éxito de comprobaciones 24 h: {value}', siteSourceUnavailable: 'Fuente no disponible', siteEmpty: 'Sin sitios publicados', searchPlaceholder: 'Buscar…', filterByPriority: 'Filtrar por prioridad',
       priorityAll: 'Prioridad: todas', priorityCritical: 'Prioridad: críticas', priorityWarning: 'Prioridad: alertas', priorityInfo: 'Prioridad: info',
       noGotifyMessages: 'Sin mensajes en Gotify', deployedVersion: 'Versión desplegada', close: 'Cerrar',
       allGood: 'Todo OK', attention: 'Atención', critical: 'Crítico', unknown: 'Cargando',
@@ -51,7 +53,9 @@
       backgroundImage: 'Background image', backgroundUrlPlaceholder: 'Image URL...', uploadFile: 'Upload file',
       apply: 'Apply', remove: 'Remove', savePreset: 'Save as preset', backgroundBlur: 'Background blur',
       loading: 'Loading…', loadingDashboard: 'Loading homelab status…', links: 'Links', addLink: 'Add link',
-      systems: 'Systems', monitors: 'Monitors', searchPlaceholder: 'Search…', filterByPriority: 'Filter by priority',
+      systems: 'Systems', monitors: 'Monitors', sites: 'Sites', siteCount: '{count} sites',
+      siteAvailable: 'Available', siteUnavailable: 'Unavailable', sitePaused: 'Paused', siteNoData: 'No recent data',
+      siteSuccess24: '24 h check success: {value}', siteSourceUnavailable: 'Source unavailable', siteEmpty: 'No published sites', searchPlaceholder: 'Search…', filterByPriority: 'Filter by priority',
       priorityAll: 'Priority: all', priorityCritical: 'Priority: critical', priorityWarning: 'Priority: alerts', priorityInfo: 'Priority: info',
       noGotifyMessages: 'No Gotify messages', deployedVersion: 'Deployed version', close: 'Close',
       allGood: 'All good', attention: 'Attention', critical: 'Critical', unknown: 'Loading',
@@ -663,6 +667,42 @@
     $('kuma-wrap').hidden = false;
   }
 
+  // SiteWatcher's current state and historical check percentage are independent.
+  function renderSiteWatcher(service) {
+    const wrap = $('sitewatcher-wrap');
+    wrap.hidden = !service;
+    if (!service) return;
+    const metrics = service.metrics?.kind === 'sitewatcher' ? service.metrics : null;
+    const sites = metrics?.sites || [];
+    setText($('sitewatcher-count'), t('siteCount', { count: sites.length }));
+    if (!sites.length) {
+      $('sitewatcher').replaceChildren(el('p', 'sub', t(metrics ? 'siteEmpty' : 'siteSourceUnavailable')));
+    } else {
+      const states = {
+        available: ['up', 'siteAvailable'], unavailable: ['down', 'siteUnavailable'],
+        paused: ['maintenance', 'sitePaused'], no_recent_data: ['unknown', 'siteNoData'],
+      };
+      reconcile($('sitewatcher'), sites, (site) => site.name, () => {
+        const node = el('div', 'monitor');
+        const info = el('div', 'monitor-info');
+        info.append(el('div', 'monitor-name'), el('div', 'monitor-uptime'));
+        node.append(info, el('span', 'monitor-badge'));
+        return node;
+      }, (node, site) => {
+        const state = service.metricsStaleSince || typeof site.state !== 'string' ? 'no_recent_data' : site.state;
+        const [css, label] = Object.hasOwn(states, state) ? states[state] : states.no_recent_data;
+        setText(node.querySelector('.monitor-name'), site.name);
+        const percent = typeof site.successPercent === 'number' && Number.isFinite(site.successPercent)
+          ? site.successPercent.toFixed(2) + '%' : '–';
+        setText(node.querySelector('.monitor-uptime'), t('siteSuccess24', { value: percent }));
+        const badge = node.querySelector('.monitor-badge');
+        setClass(badge, 'monitor-badge ' + css);
+        setText(badge, t(label));
+      });
+    }
+    markStale('sitewatcher-wrap', service);
+  }
+
   /* ------------------------------- alerts ------------------------------- */
 
   let lastSummary = null;
@@ -1118,6 +1158,7 @@
     const kumaSvc = byId(summary.services, 'uptimekuma');
     if (kumaSvc?.metrics) renderKuma(kumaSvc.metrics);
     markStale('kuma-wrap', kumaSvc);
+    renderSiteWatcher(byId(summary.services, 'sitewatcher'));
     renderAlerts(summary.alerts || [], summary.resolvedAlerts || []);
 
     const gotifySvc = byId(summary.services, 'gotify');

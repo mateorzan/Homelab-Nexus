@@ -120,10 +120,34 @@ Never commit `.env`, secret files, or your `data/` directory.
 | `UPTIMEKUMA_STATUS_PAGE` | Recommended | Public status-page slug (for example `/status/your-page`). |
 | `GOTIFY_URL` | **Yes** | Gotify URL. |
 | `GOTIFY_TOKEN` | **Yes** | Gotify application/client token. |
+| `SITEWATCHER_URL` | No | Optional public SiteWatcher status-page URL, for example `https://status.example.org/homelab` (not `/data`). No API key or owner token. |
 | `OPNSENSE_URL` | No | Optional OPNsense URL (integration is currently a stub). |
 | `OPNSENSE_API_KEY` / `OPNSENSE_API_SECRET` | For OPNsense | Optional API credentials. |
 
 > URLs must be reachable **from inside the container**. Use a Docker network, a reachable host name, or the host's LAN address as appropriate for your setup.
+
+## Optional SiteWatcher sites
+
+[SiteWatcher](https://github.com/NikKurkov/sitewatcher) is useful here for people who already
+keep their external website checks and history in SiteWatcher. Its optional domain
+registration expiry, content-change and blocklist checks complement the internal
+service view; this integration does not try to duplicate those checks or replace Kuma.
+
+Set `SITEWATCHER_URL` to a **public status page** to add a separate **Sites** section.
+Only sites published on that page are visible. Uptime Kuma, Beszel and Gotify remain
+required, and SiteWatcher creates no alerts. Leave the variable unset to keep the
+existing dashboard unchanged.
+
+The provider reads `<page>/data?days=1` on the server with the standard six-second
+provider timeout and no credentials. Configure a trusted HTTP(S) page reachable from
+inside the container; URLs containing credentials, query strings or fragments are rejected.
+This is SiteWatcher's unversioned public dashboard JSON, not an owner API.
+
+Each site shows its current availability, paused state or lack of recent data, plus
+the share of successful **saved HTTP checks** over the past 24 hours. This percentage
+is not continuous wall-clock uptime: missing/unknown checks do not become successes,
+and a missing percentage is shown as a dash. If the source stops responding, the
+last observations are marked stale and cannot appear as current healthy states.
 
 ## Development
 

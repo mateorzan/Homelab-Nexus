@@ -9,6 +9,7 @@ import type {
 import { EventEmitter } from 'node:events';
 import * as beszel from './providers/beszel.js';
 import * as uptimekuma from './providers/uptimekuma.js';
+import * as sitewatcher from './providers/sitewatcher.js';
 import * as gotify from './providers/gotify.js';
 import * as opnsense from './providers/opnsense.js';
 import type { ServiceConfig } from './types.js';
@@ -19,6 +20,7 @@ type ProviderCheck = (ctx: ProviderCtx) => Promise<ProviderResult>;
 const PROVIDERS: Record<string, ProviderCheck> = {
   beszel: beszel.check,
   uptimekuma: uptimekuma.check,
+  sitewatcher: sitewatcher.check,
   gotify: gotify.check,
   opnsense: opnsense.check,
 };

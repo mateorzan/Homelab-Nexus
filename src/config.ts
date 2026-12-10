@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { ServiceConfig } from './types.js';
+import { publicStatusPageUrl } from './providers/sitewatcher.js';
 
 /**
  * Configuracion de los servicios que este dashboard agrega.
@@ -62,12 +63,19 @@ export async function loadConfig(): Promise<{
   // URLs opcionales: cada servicio se habilita solo si su URL existe.
   const beszelUrl = await optionalValue('beszel_url', 'BESZEL_URL');
   const uptimeKumaUrl = await optionalValue('uptimekuma_url', 'UPTIMEKUMA_URL');
+  const sitewatcherUrl = process.env.SITEWATCHER_URL?.trim();
   const gotifyUrl = await optionalValue('gotify_url', 'GOTIFY_URL');
   const opnsenseUrl = await optionalValue('opnsense_url', 'OPNSENSE_URL');
 
   const services: ServiceConfig[] = [];
   if (beszelUrl) services.push({ id: 'beszel', name: 'Beszel', icon: '📊', url: beszelUrl });
   if (uptimeKumaUrl) services.push({ id: 'uptimekuma', name: 'Uptime Kuma', icon: '📈', url: uptimeKumaUrl });
+  if (sitewatcherUrl) {
+    // Summary responses expose service URLs; never retain rejected credentials or tokens.
+    let url = '';
+    try { url = publicStatusPageUrl(sitewatcherUrl).toString(); } catch { /* source stays unknown */ }
+    services.push({ id: 'sitewatcher', name: 'SiteWatcher', icon: '🌐', url });
+  }
   if (gotifyUrl) services.push({ id: 'gotify', name: 'Gotify', icon: '🔔', url: gotifyUrl });
   if (opnsenseUrl) services.push({ id: 'opnsense', name: 'OPNsense', icon: '🛡️', url: opnsenseUrl });
 
