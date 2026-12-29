@@ -1,0 +1,224 @@
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --auth-bg: #06080d;
+  --auth-surface: rgba(16, 23, 38, 0.86);
+  --auth-border: rgba(148, 163, 184, 0.22);
+  --auth-text: #e2e8f0;
+  --auth-muted: #94a3b8;
+  --auth-accent: #38bdf8;
+  --auth-accent-strong: #0ea5e9;
+  --auth-danger: #f87171;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.login-page {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--auth-text);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.14), transparent 45%),
+    var(--auth-bg);
+}
+
+.login-card {
+  width: min(100%, 400px);
+  padding: 2rem;
+  border-radius: 16px;
+  border: 1px solid var(--auth-border);
+  background: var(--auth-surface);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.login-brand h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.login-brand span {
+  color: var(--auth-accent);
+  font-weight: 500;
+}
+
+.login-subtitle {
+  margin: 0 0 1.5rem;
+  color: var(--auth-muted);
+  font-size: 0.92rem;
+}
+
+.login-form,
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.auth-label {
+  font-size: 0.82rem;
+  color: var(--auth-muted);
+  margin-top: 0.4rem;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--auth-border);
+  background: rgba(6, 8, 13, 0.72);
+  color: var(--auth-text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.auth-input:focus {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 1px;
+}
+
+.auth-btn {
+  border: 1px solid var(--auth-border);
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.75);
+  color: var(--auth-text);
+  padding: 0.55rem 0.9rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-btn:hover:not(:disabled) {
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.auth-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-btn-primary {
+  margin-top: 0.8rem;
+  border-color: transparent;
+  background: var(--auth-accent-strong);
+  color: #06101a;
+}
+
+.auth-btn-danger {
+  border-color: rgba(248, 113, 113, 0.4);
+  color: var(--auth-danger);
+}
+
+.auth-error {
+  margin: 0.25rem 0 0;
+  color: var(--auth-danger);
+  font-size: 0.84rem;
+}
+
+/* Auth modal inside main dashboard */
+.auth-dialog {
+  width: min(94vw, 680px);
+  max-height: 88vh;
+  padding: 0;
+  border: 1px solid var(--auth-border);
+  border-radius: 16px;
+  background: var(--auth-surface);
+  color: var(--auth-text);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.auth-dialog::backdrop {
+  background: rgba(2, 6, 14, 0.68);
+}
+
+.auth-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--auth-border);
+}
+
+.auth-dialog-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.auth-dialog-body {
+  padding: 1rem 1.25rem 1.25rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.auth-section h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.92rem;
+  color: var(--auth-accent);
+}
+
+.auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--auth-border);
+  border-radius: 10px;
+  background: rgba(6, 8, 13, 0.45);
+  margin-bottom: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.auth-row-meta {
+  color: var(--auth-muted);
+  font-size: 0.78rem;
+}
+
+.auth-row-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.auth-inline-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.auth-inline-form .auth-btn-primary {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .auth-inline-form {
+    grid-template-columns: 1fr;
+  }
+}

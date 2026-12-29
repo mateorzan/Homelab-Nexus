@@ -122,8 +122,33 @@ Never commit `.env`, secret files, or your `data/` directory.
 | `GOTIFY_TOKEN` | **Yes** | Gotify application/client token. |
 | `OPNSENSE_URL` | No | Optional OPNsense URL (integration is currently a stub). |
 | `OPNSENSE_API_KEY` / `OPNSENSE_API_SECRET` | For OPNsense | Optional API credentials. |
+| `AUTH_ENABLED` | No | Enables optional login, sessions, and user management (default `false`). |
+| `AUTH_JWT_SECRET` | If auth enabled | HMAC-SHA256 secret (minimum 32 characters). |
+| `AUTH_ADMIN_USER` / `AUTH_ADMIN_PASSWORD` | For initial setup | Bootstraps the first `admin` user when `data/auth.json` is empty. |
+| `AUTH_SESSION_TTL_SECONDS` | No | Session and cookie lifetime in seconds (default `86400`). |
+| `AUTH_COOKIE_SECURE` | No | Sets the `Secure` cookie flag (default `true` in production; use `false` only for local HTTP tests). |
 
 > URLs must be reachable **from inside the container**. Use a Docker network, a reachable host name, or the host's LAN address as appropriate for your setup.
+
+### Optional authentication
+
+Authentication is **disabled by default** (`AUTH_ENABLED=false`) so existing setups continue to work unchanged. When enabled:
+
+- Sessions use an HS256 JWT stored in an `HttpOnly; SameSite=Strict` cookie (no external dependencies; works with both `fetch()` and SSE `/api/stream`).
+- Users and active sessions are stored in `data/auth.json` (mode `0600`), with instant session revocation, login rate limiting, and `admin` / `viewer` roles.
+- `/api/health` stays public so the Docker health check keeps passing.
+
+To build and run locally with authentication enabled:
+
+```bash
+AUTH_JWT_SECRET="$(openssl rand -base64 48)" \
+AUTH_ADMIN_USER="admin" \
+AUTH_ADMIN_PASSWORD="change-me-min-8" \
+AUTH_COOKIE_SECURE="false" \
+docker compose -f docker-compose.auth.yml up --build -d
+```
+
+For production deployments exposed to the Internet, always place the dashboard behind **HTTPS** and keep `AUTH_COOKIE_SECURE=true`.
 
 ## Development
 
@@ -170,7 +195,7 @@ GitHub Actions runs type-checking, lint, unit/DOM tests, and browser tests. Vers
 - The project does not ship with your service URLs, credentials, background image, bookmarks, or dashboard data.
 - The server sends a strict Content-Security-Policy and security headers, and only `http(s)` links and image URLs are accepted (validated on the server and in the browser).
 - Keep `.env`, Docker secret files, and `data/` private.
-- Use a read-only Beszel account where possible, and expose the dashboard only to trusted networks or behind your authenticated reverse proxy.
+- Use a read-only Beszel account where possible. When exposing the dashboard outside a trusted LAN, enable optional authentication (`AUTH_ENABLED=true` with `AUTH_COOKIE_SECURE=true`) and/or place it behind an authenticated HTTPS reverse proxy.
 - Report security issues privately to the repository owner rather than opening a public issue containing sensitive details.
 
 ## License

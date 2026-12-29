@@ -11,7 +11,9 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/login.css" />
   <script src="/app.js?v=35" defer></script>
+  <script src="/auth-panel.js" defer></script>
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false">
@@ -85,6 +87,9 @@
           </div>
         </div>
         <div id="status" class="pill" role="status"><span class="dot"></span><span id="status-text" data-i18n="loading">Cargando…</span></div>
+        <button type="button" id="auth-btn" class="notif-btn" aria-label="Usuarios y sesiones" title="Usuarios y sesiones" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+        </button>
       </div>
     </header>
 
@@ -162,6 +167,38 @@
         <button type="submit" id="ask-ok" class="ask-btn primary" data-i18n="accept">Aceptar</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="auth-dialog" class="auth-dialog" aria-labelledby="auth-dialog-title">
+    <div class="auth-dialog-head">
+      <div>
+        <h2 id="auth-dialog-title">Usuarios y sesiones</h2>
+        <div id="auth-current-user" class="auth-row-meta"></div>
+      </div>
+      <div class="auth-row-actions">
+        <button type="button" id="auth-logout" class="auth-btn auth-btn-danger">Cerrar sesión</button>
+        <button type="button" id="auth-close" class="auth-btn" aria-label="Cerrar">×</button>
+      </div>
+    </div>
+    <div class="auth-dialog-body">
+      <p id="auth-feedback" class="auth-error" role="alert" hidden></p>
+      <section class="auth-section">
+        <h3>Sesiones activas</h3>
+        <div id="auth-sessions-list"></div>
+      </section>
+      <section id="auth-users-section" class="auth-section" hidden>
+        <h3>Usuarios</h3>
+        <form id="auth-create-user-form" class="auth-inline-form">
+          <input name="username" class="auth-input" type="text" placeholder="Usuario" minlength="3" maxlength="32" required />
+          <input name="password" class="auth-input" type="password" placeholder="Contraseña (mín. 8)" minlength="8" required />
+          <select name="role" class="auth-input" aria-label="Rol">
+            <option value="viewer">viewer</option>
+            <option value="admin">admin</option>
+          </select>
+          <button type="submit" class="auth-btn auth-btn-primary">Crear</button>
+        </form>
+        <div id="auth-users-list"></div>
+      </section>
+    </div>
   </dialog>
 </body>
 </html>

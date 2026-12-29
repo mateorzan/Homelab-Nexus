@@ -1,0 +1,29 @@
+# Optional Compose file to build and run Homelab Nexus locally with
+# authentication enabled in a single command:
+#
+#   docker compose -f docker-compose.auth.yml up --build -d
+#
+# For production behind HTTPS, set AUTH_COOKIE_SECURE=true and generate a
+# strong random AUTH_JWT_SECRET (at least 32 characters), e.g.:
+#   openssl rand -base64 48
+services:
+  homelab-nexus:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: homelab-nexus
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AUTH_ENABLED: ${AUTH_ENABLED:-true}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?Set AUTH_JWT_SECRET (min 32 chars)}
+      AUTH_ADMIN_USER: ${AUTH_ADMIN_USER:-admin}
+      AUTH_ADMIN_PASSWORD: ${AUTH_ADMIN_PASSWORD:?Set AUTH_ADMIN_PASSWORD (min 8 chars)}
+      AUTH_SESSION_TTL_SECONDS: ${AUTH_SESSION_TTL_SECONDS:-86400}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+    volumes:
+      - ./data:/app/data

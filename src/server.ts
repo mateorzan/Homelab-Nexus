@@ -6,6 +6,9 @@ import fastifyStatic from '@fastify/static';
 import { loadConfig, missingRequiredSettings } from './config.js';
 import { Aggregator } from './aggregator.js';
 import { AlertsStore } from './alerts-store.js';
+import { loadAuthConfig } from './auth/config.js';
+import { registerAuth } from './auth/auth-plugin.js';
+import type { AuthConfig } from './auth/types.js';
 import type { AlertState, ResolvedAlertRecord, ServiceConfig } from './types.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -150,6 +153,7 @@ export interface AppContext {
   services: ServiceConfig[];
   credentials?: Record<string, string | undefined>;
   alertsStore?: AlertsStore;
+  authConfig?: AuthConfig;
 }
 
 export async function buildApp(ctx?: Partial<AppContext>): Promise<FastifyInstance> {
@@ -173,6 +177,9 @@ export async function buildApp(ctx?: Partial<AppContext>): Promise<FastifyInstan
 
   const app = Fastify({ logger: false, bodyLimit: MAX_BODY_BYTES });
 
+  const authConfig = ctx?.authConfig ?? await loadAuthConfig(CONFIG_DIR);
+  registerAuth(app, authConfig);
+
   const alertsStore = ctx?.alertsStore ?? new AlertsStore(ALERTS_STATE_PATH);
   aggregator.setAlertStateStore(alertsStore);
 
@@ -187,7 +194,7 @@ export async function buildApp(ctx?: Partial<AppContext>): Promise<FastifyInstan
     if (req.method === 'OPTIONS') {
       if (allowed) {
         reply.header('access-control-allow-origin', origin);
-        reply.header('access-control-allow-methods', 'GET, POST, OPTIONS');
+        reply.header('access-control-allow-methods', 'GET, POST, PATCH, DELETE, OPTIONS');
         reply.header('access-control-allow-headers', 'Content-Type');
         reply.header('access-control-max-age', '86400');
       }
